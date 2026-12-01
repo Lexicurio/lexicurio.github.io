@@ -2,12 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(AdsManager.self) private var ads
-    @State private var tab: Int = {
-        #if DEBUG
-        if ScreenshotMode.isOn { return ScreenshotMode.tab }
-        #endif
-        return 0
-    }()
+    @State private var tab = 0
 
     var body: some View {
         VStack(spacing: 0) {

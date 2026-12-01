@@ -14,9 +14,6 @@ struct LexicurioApp: App {
                 .environment(ads)
                 .environment(gameCenter)
                 .task {
-                    #if DEBUG
-                    if ScreenshotMode.isOn { gameCenter.seedForScreenshots(); return }
-                    #endif
                     await store.start()
                     ads.isAdFree = store.isAdFree
                     await ads.startIfAllowed()

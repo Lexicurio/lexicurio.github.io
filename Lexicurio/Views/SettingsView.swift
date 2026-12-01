@@ -46,17 +46,11 @@ struct SettingsView: View {
     }
 
     private var priceLabel: String {
-        #if DEBUG
-        if ScreenshotMode.isOn { return "Go ad-free for \(ScreenshotMode.proPrice)" }
-        #endif
-        return store.pro.map { "Go ad-free for \($0.displayPrice)" } ?? "Go ad-free"
+        store.pro.map { "Go ad-free for \($0.displayPrice)" } ?? "Go ad-free"
     }
 
     private var canBuy: Bool {
-        #if DEBUG
-        if ScreenshotMode.isOn { return true }
-        #endif
-        return store.pro != nil && !store.purchaseInFlight
+        store.pro != nil && !store.purchaseInFlight
     }
 }
 

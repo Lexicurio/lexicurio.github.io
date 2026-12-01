@@ -1,13 +1,7 @@
 import SwiftUI
 
 struct PlayView: View {
-    @State private var game: GameModel = {
-        let g = GameModel()
-        #if DEBUG
-        if ScreenshotMode.isOn { g.seedForScreenshots() }
-        #endif
-        return g
-    }()
+    @State private var game = GameModel()
     @Environment(AdsManager.self) private var ads
     @Environment(StoreManager.self) private var store
     @Environment(GameCenterManager.self) private var gameCenter
@@ -86,12 +80,14 @@ private struct IntroCard: View {
                 Text("3. Your seven scores add up to your final score. The day's top three win gold, silver and bronze.")
             }.font(.callout)
             if let score = game.rankedScore(for: DailyPuzzle.dayKey()) {
-                Text("You scored \(score) in today's ranked game. Practice games use random words and don't count.")
+                Text("You scored \(score) in today's ranked game. Come back tomorrow for new words.")
                     .font(.footnote).foregroundStyle(.secondary)
-                Button("Practice round") { game.startPractice() }.buttonStyle(.borderedProminent)
             } else {
                 Button("Start today’s seven") { game.start() }.buttonStyle(.borderedProminent)
             }
+            Button("Practice round") { game.startPractice() }.buttonStyle(.bordered)
+            Text("Practice games use random words, don't count toward the leaderboard, and offer hints.")
+                .font(.footnote).foregroundStyle(.secondary)
             Text("New words every day at \(DailyPuzzle.nextReset.formatted(date: .omitted, time: .shortened)).")
                 .font(.footnote).foregroundStyle(.secondary)
         }
@@ -133,18 +129,21 @@ private struct RoundCard: View {
                         Label(hint, systemImage: "lightbulb").font(.footnote)
                     } else if store.isAdFree {
                         Button("Show a hint") { game.revealHint() }.font(.footnote)
-                    } else if ads.canShowAds && ads.rewarded.isReady {
+                    } else {
                         Button { ads.rewarded.show { game.revealHint() } } label: {
                             Label("Watch an ad for a hint", systemImage: "play.rectangle")
-                        }.font(.footnote)
+                        }
+                        .font(.footnote)
+                        .disabled(!(ads.canShowAds && ads.rewarded.isReady))
+                        if !(ads.canShowAds && ads.rewarded.isReady) {
+                            Text(ads.canShowAds ? "Loading an ad…" : "Ads are unavailable right now. Lexicurio Pro (in Settings) gives free hints.")
+                                .font(.caption2).foregroundStyle(.secondary)
+                        }
                     }
                 }
             }
             .onAppear {
                 text = ""; error = nil; focused = true
-                #if DEBUG
-                if let p = ScreenshotMode.prefill { text = p; focused = false }
-                #endif
             }
             .id(game.index)
         }
