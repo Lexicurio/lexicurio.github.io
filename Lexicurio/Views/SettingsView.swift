@@ -37,7 +37,7 @@ struct SettingsView: View {
                 Section("About") {
                     Link("Privacy policy", destination: AppLinks.privacy)
                     Link("Support", destination: AppLinks.support)
-                    Text("Synonyms from WordNet (Princeton University). Word frequencies from wordfreq.")
+                    Text("Synonyms from WordNet (Princeton University) and the Moby Thesaurus (public domain). Word frequencies from wordfreq.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }

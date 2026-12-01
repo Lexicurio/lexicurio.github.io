@@ -52,7 +52,27 @@ enum Scoring {
         let guess = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !guess.isEmpty, guess.allSatisfy({ $0.isLetter && $0.isASCII }) else { return .invalid }
         if guess == entry.word { return .sameWord }
-        if let z = entry.synonyms[guess] { return .scored(points(zipf: z), zipf: z) }
+        for form in spellings(of: guess) {
+            if let z = entry.synonyms[form] { return .scored(points(zipf: z), zipf: z) }
+        }
         return .notListed
+    }
+
+    /// The guess plus its British/American spelling twins, so "summarise" counts
+    /// when the list has "summarize" and "colourless" when it has "colorless".
+    static func spellings(of word: String) -> [String] {
+        var forms = [word]
+        let swaps = [("ise", "ize"), ("ize", "ise"), ("isation", "ization"), ("ization", "isation"),
+                     ("yse", "yze"), ("yze", "yse"), ("our", "or"), ("or", "our"),
+                     ("tre", "ter"), ("ter", "tre"), ("ogue", "og"), ("og", "ogue"),
+                     ("ised", "ized"), ("ized", "ised"), ("ising", "izing"), ("izing", "ising"),
+                     ("lled", "led"), ("led", "lled"), ("lling", "ling"), ("ling", "lling")]
+        for (from, to) in swaps where word.hasSuffix(from) {
+            forms.append(String(word.dropLast(from.count)) + to)
+        }
+        for (from, to) in [("our", "or"), ("or", "our")] where word.contains(from) && !word.hasSuffix(from) {
+            forms.append(word.replacingOccurrences(of: from, with: to))
+        }
+        return forms
     }
 }

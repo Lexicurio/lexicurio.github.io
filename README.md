@@ -15,7 +15,7 @@ Free with Google AdMob ads, or ad-free with a one-time **Lexicurio Pro** purchas
 | `Lexicurio/Store` | StoreKit 2 purchase of Lexicurio Pro, plus a local `.storekit` file for testing without App Store Connect. |
 | `Lexicurio/GameCenter` | Daily leaderboard, best-ever leaderboard, and medal awarding. |
 | `Lexicurio/Resources/words.json` | 63 headwords with synonyms and word-frequency scores. |
-| `tools/build_words.py` | Regenerates `words.json` from WordNet and wordfreq. |
+| `tools/build_words.py` | Regenerates `words.json` from WordNet, the Moby Thesaurus (github.com/words/moby, public domain) and wordfreq. |
 | `docs/` | GitHub Pages site: home, privacy policy, support. |
 
 ## Build and run (Mac with Xcode 15 or later)
@@ -56,6 +56,6 @@ At launch the app shows Google's consent form where required (GDPR and US state 
 
 ## Known limits
 
-- The thesaurus comes from WordNet and accepts some odd matches while missing some expected synonyms. It needs a curation pass.
+- The thesaurus combines WordNet with two-way Moby Thesaurus links (about 10,000 synonyms for 63 headwords). It is generous, so a few loose matches score; a curation pass would tighten it.
 - Medals: Game Center keeps each daily leaderboard's previous occurrence, so the app awards a medal the next time a top-three player opens it, and shows only that player's own medal cabinet. A shared all-time medal table for every player would need a small backend.
 - Verified 2026-11-24: Debug and Release simulator builds succeed with Xcode 27.2, GoogleMobileAds 12.14.0 and UMP 3.1.0.
