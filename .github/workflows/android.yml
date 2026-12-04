@@ -1,0 +1,57 @@
+name: Android
+
+on:
+  push:
+    paths: ["android/**", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["android/**", ".github/workflows/android.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test and build
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --console=plain testDebugUnitTest assembleDebug bundleRelease 2>&1 | tee build.log
+      - name: Save screenshots to the branch
+        if: success() && github.event_name == 'push' && startsWith(github.ref_name, 'claude/')
+        run: |
+          git add screenshots
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update Android screenshots"
+            git push
+          fi
+      - name: Report errors
+        if: failure()
+        run: |
+          # Turn compiler and Gradle errors into annotations on the commit.
+          grep -E '^e: |error:|What went wrong|FAILED|Could not' build.log | head -40 | while IFS= read -r line; do
+            echo "::error::${line//%/%25}"
+          done
+          for f in app/build/test-results/testDebugUnitTest/*.xml; do
+            grep -A4 '<failure' "$f" 2>/dev/null | head -12 | while IFS= read -r line; do echo "::error::${line//%/%25}"; done
+          done
+          grep -A6 'What went wrong' build.log | head -30 | while IFS= read -r line; do
+            echo "::error::${line//%/%25}"
+          done
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: lexicurio-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14

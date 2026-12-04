@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Google Play Games Services IDs.
+  Replace the placeholders with the values from Play Console:
+  Grow users > Play Games Services > Setup and management > Configuration > Get resources.
+  Until game_services_project_id is a real number, the app runs without leaderboards
+  and shows a "not set up" message instead of signing in.
+-->
+<resources>
+    <string name="game_services_project_id" translatable="false">0</string>
+    <!-- "Daily Seven A": daily scores on even-numbered puzzle days -->
+    <string name="leaderboard_daily_a" translatable="false">REPLACE_DAILY_A</string>
+    <!-- "Daily Seven B": daily scores on odd-numbered puzzle days -->
+    <string name="leaderboard_daily_b" translatable="false">REPLACE_DAILY_B</string>
+    <string name="leaderboard_best_ever" translatable="false">REPLACE_BEST_EVER</string>
+    <string name="achievement_gold_medal" translatable="false">REPLACE_GOLD</string>
+    <string name="achievement_silver_medal" translatable="false">REPLACE_SILVER</string>
+    <string name="achievement_bronze_medal" translatable="false">REPLACE_BRONZE</string>
+</resources>
