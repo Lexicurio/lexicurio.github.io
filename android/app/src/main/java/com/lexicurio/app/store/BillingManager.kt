@@ -126,7 +126,7 @@ object BillingManager : PurchasesUpdatedListener {
         if (PRO_PRODUCT_ID !in purchase.products) return
         when (purchase.purchaseState) {
             Purchase.PurchaseState.PURCHASED -> {
-                setAdFree(true)
+                updateAdFree(true)
                 if (!purchase.isAcknowledged) {
                     val params = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()
                     client.acknowledgePurchase(params) { r ->
@@ -154,13 +154,13 @@ object BillingManager : PurchasesUpdatedListener {
                 PRO_PRODUCT_ID in it.products && it.purchaseState == Purchase.PurchaseState.PURCHASED
             }
             purchases.forEach(::handle)
-            setAdFree(owned)
+            updateAdFree(owned)
             if (restoring && !owned) message = "No previous Lexicurio Pro purchase found for this Google account."
             restoring = false
         }
     }
 
-    private fun setAdFree(value: Boolean) {
+    private fun updateAdFree(value: Boolean) {
         isAdFree = value
         prefs().edit().putBoolean("lx.pro", value).apply()
     }
