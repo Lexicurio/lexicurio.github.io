@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -23,7 +25,7 @@ android {
     // See android/README.md, "Sign a release".
     val keystoreFile = rootProject.file("keystore.properties")
     if (keystoreFile.exists()) {
-        val props = java.util.Properties().apply { keystoreFile.inputStream().use { load(it) } }
+        val props = Properties().apply { keystoreFile.inputStream().use { load(it) } }
         signingConfigs.create("upload") {
             storeFile = rootProject.file(props.getProperty("storeFile"))
             storePassword = props.getProperty("storePassword")
